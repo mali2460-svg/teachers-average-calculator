@@ -1,0 +1,1441 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>حاسبة المتوسط للمعلمين — لأي عدد من الطلاب</title>
+  <style>
+    :root {
+      --primary: #1e3a5f;
+      --primary-hover: #152b47;
+      --accent: #0f766e;
+      --accent-light: #e6f4f1;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --border: #cbd5e1;
+      --border-light: #e2e8f0;
+      --text: #0f172a;
+      --muted: #475569;
+      --danger: #b91c1c;
+      --danger-bg: #fef2f2;
+      --warn: #b45309;
+      --warn-bg: #fffbeb;
+      --radius: 12px;
+      --shadow: 0 4px 18px rgba(15, 23, 42, 0.06);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Tahoma, "Noto Sans Arabic", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    .app-container {
+      max-width: 1520px;
+      margin: 0 auto;
+      padding: 16px 14px 36px;
+    }
+
+    /* Header */
+    .top-header {
+      background: linear-gradient(135deg, #1e3a5f 0%, #0f4c5c 100%);
+      color: #fff;
+      padding: 18px 20px;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    .header-info {
+      flex: 1;
+      min-width: 240px;
+    }
+
+    .header-info h1 {
+      margin: 0 0 6px;
+      font-size: 1.38rem;
+      font-weight: 800;
+    }
+
+    .meta-inputs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .meta-input {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      color: #fff;
+      border-radius: 7px;
+      padding: 4px 10px;
+      font-family: inherit;
+      font-size: 0.84rem;
+      min-width: 170px;
+      outline: none;
+    }
+
+    .meta-input::placeholder { color: rgba(255, 255, 255, 0.72); }
+    .meta-input:focus { background: rgba(255, 255, 255, 0.22); border-color: #fff; }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 7px 12px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn:active { transform: translateY(1px); }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover { background: #0d625c; }
+    .btn-light { background: rgba(255, 255, 255, 0.15); color: #fff; border-color: rgba(255, 255, 255, 0.28); }
+    .btn-light:hover { background: rgba(255, 255, 255, 0.26); }
+    .btn-outline { background: #fff; color: var(--primary); border-color: var(--border); }
+    .btn-outline:hover { background: #f8fafc; }
+    .btn-danger { background: var(--danger-bg); color: var(--danger); border-color: #fecaca; }
+    .btn-danger:hover { background: #fee2e2; }
+    .btn-sm { padding: 4px 9px; font-size: 0.78rem; border-radius: 6px; }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    /* Mode Tabs */
+    .tabs-bar {
+      display: inline-flex;
+      background: #e2e8f0;
+      padding: 4px;
+      border-radius: 10px;
+      gap: 4px;
+      margin-bottom: 14px;
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 700;
+      padding: 7px 14px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn.active {
+      background: #fff;
+      color: var(--primary);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+    }
+
+    .view-panel { display: none; }
+    .view-panel.active { display: block; }
+
+    /* Quick Calculator Mode */
+    .quick-card {
+      background: var(--card);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      max-width: 780px;
+    }
+
+    .quick-card h2 {
+      margin: 0 0 6px;
+      font-size: 1.15rem;
+      color: var(--primary);
+    }
+
+    .quick-card p {
+      margin: 0 0 12px;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .quick-textarea {
+      width: 100%;
+      min-height: 110px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      font-family: inherit;
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: var(--text);
+      outline: none;
+      resize: vertical;
+    }
+
+    .quick-textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.14);
+    }
+
+    .quick-stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .quick-stat {
+      background: var(--accent-light);
+      border: 1px solid #b8e1db;
+      border-radius: 10px;
+      padding: 12px;
+      text-align: center;
+    }
+
+    .quick-stat .label { font-size: 0.78rem; color: #0d4f49; font-weight: 700; }
+    .quick-stat .val { font-size: 1.5rem; font-weight: 800; color: var(--primary); font-variant-numeric: tabular-nums; }
+
+    /* KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .kpi-card {
+      background: var(--card);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius);
+      padding: 12px 15px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .kpi-label { font-size: 0.8rem; color: var(--muted); font-weight: 600; }
+    .kpi-value { font-size: 1.48rem; font-weight: 800; color: var(--primary); font-variant-numeric: tabular-nums; }
+    .kpi-sub { font-size: 0.75rem; color: var(--muted); }
+
+    /* Controls Card */
+    .controls-card {
+      background: var(--card);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .control-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .control-item {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .control-item select,
+    .control-item input[type="number"],
+    .search-input {
+      font-family: inherit;
+      font-size: 0.82rem;
+      padding: 5px 8px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      background: #fff;
+      color: var(--text);
+      outline: none;
+    }
+
+    .control-item input[type="number"] {
+      width: 56px;
+      text-align: center;
+    }
+
+    .search-input { min-width: 210px; }
+
+    /* Hint strip */
+    .hint-bar {
+      background: var(--accent-light);
+      color: #0d4f49;
+      border: 1px solid #b8e1db;
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 0.8rem;
+      margin-bottom: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Table */
+    .table-card {
+      background: var(--card);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .table-scroll {
+      overflow-x: auto;
+      width: 100%;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 900px;
+      font-size: 0.83rem;
+    }
+
+    th, td {
+      border: 1px solid var(--border-light);
+      padding: 4px 3px;
+      text-align: center;
+      vertical-align: middle;
+    }
+
+    thead tr:first-child th {
+      background: var(--primary);
+      color: #fff;
+      font-size: 0.83rem;
+      font-weight: 700;
+      padding: 6px 4px;
+      white-space: nowrap;
+    }
+
+    thead tr:nth-child(2) th {
+      background: #e8eef5;
+      color: var(--primary);
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 4px 2px;
+      line-height: 1.25;
+    }
+
+    thead tr:first-child th.avg-head { background: var(--accent); }
+    thead tr:nth-child(2) th.avg-sub { background: #d7efe9; color: #0d4f49; }
+
+    tbody tr:nth-child(even) { background: #f8fafc; }
+    tbody tr:hover { background: #f0f9ff; }
+
+    .sticky-col-idx { width: 38px; font-weight: 700; color: var(--muted); }
+    .sticky-col-name { min-width: 190px; text-align: start; padding-inline: 6px; }
+
+    .name-input {
+      width: 100%;
+      border: 1px solid transparent;
+      background: transparent;
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--text);
+      padding: 3px 5px;
+      border-radius: 5px;
+    }
+
+    .name-input:focus { border-color: var(--accent); background: #fff; outline: none; }
+
+    .score-input {
+      width: 44px;
+      text-align: center;
+      font-family: inherit;
+      font-size: 0.83rem;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      padding: 3px 2px;
+      border: 1px solid var(--border-light);
+      border-radius: 5px;
+      background: #fff;
+      color: var(--text);
+      outline: none;
+    }
+
+    .score-input:focus { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(15, 118, 110, 0.14); }
+    .score-input.is-absent { background: var(--warn-bg); color: var(--warn); border-color: #fde68a; font-weight: 800; }
+    .score-input.is-invalid { background: var(--danger-bg); color: var(--danger); border-color: #fca5a5; }
+
+    .avg-cell { background: #f0fdfa; font-weight: 700; color: #0d4f49; font-variant-numeric: tabular-nums; padding: 4px 5px; white-space: nowrap; }
+    .avg-total { background: #ccfbf1; color: #0b3f3a; font-weight: 800; font-size: 0.9rem; }
+    .week-border { border-inline-start: 2px solid #94a3b8; }
+
+    .delete-btn {
+      background: transparent;
+      border: none;
+      color: #94a3b8;
+      cursor: pointer;
+      padding: 3px 6px;
+      border-radius: 5px;
+      font-size: 1rem;
+      line-height: 1;
+    }
+    .delete-btn:hover { color: var(--danger); background: var(--danger-bg); }
+
+    /* Footer & Pagination */
+    .table-footer {
+      padding: 10px 14px;
+      background: #f8fafc;
+      border-top: 1px solid var(--border-light);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .pagination {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.5);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 60;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal-box {
+      background: #fff;
+      border-radius: var(--radius);
+      max-width: 560px;
+      width: 100%;
+      padding: 20px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+    }
+    .modal-box h3 { margin: 0 0 8px; color: var(--primary); font-size: 1.1rem; }
+    .modal-box p { margin: 0 0 12px; font-size: 0.86rem; color: var(--muted); }
+    .modal-textarea {
+      width: 100%;
+      min-height: 180px;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      font-family: inherit;
+      font-size: 0.88rem;
+      margin-bottom: 12px;
+      outline: none;
+      resize: vertical;
+    }
+    .modal-textarea:focus { border-color: var(--accent); }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 20px;
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.2);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 100;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 900px) {
+      .kpi-grid, .quick-stats { grid-template-columns: repeat(2, 1fr); }
+      .search-input { min-width: 150px; flex: 1; }
+    }
+
+    @media (max-width: 520px) {
+      .app-container { padding: 10px 8px 28px; }
+      .meta-input { min-width: 130px; flex: 1; }
+    }
+
+    @media print {
+      body { background: #fff; }
+      .app-container { max-width: 100%; padding: 0; }
+      .header-actions, .tabs-bar, .controls-card, .hint-bar, .table-footer, .no-print, .kpi-grid { display: none !important; }
+      .top-header {
+        background: none !important;
+        color: #000 !important;
+        box-shadow: none !important;
+        border-bottom: 2px solid #000;
+        border-radius: 0;
+        padding: 6px 0;
+        margin-bottom: 8px;
+      }
+      .meta-input {
+        background: none !important;
+        border: none !important;
+        color: #000 !important;
+        padding: 0;
+        min-width: 0;
+      }
+      .table-card { box-shadow: none; border: none; }
+      table { min-width: 0; font-size: 8.5pt; }
+      th, td { padding: 2.5px 2px; border: 1px solid #444; }
+      .score-input, .name-input { border: none !important; background: transparent !important; padding: 0; width: auto; }
+      .score-input { width: 24px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <header class="top-header">
+      <div class="header-info">
+        <h1>حاسبة المتوسط للمعلمين</h1>
+        <div class="meta-inputs">
+          <input type="text" id="metaSchool" class="meta-input" placeholder="اسم المدرسة (اختياري)" />
+          <input type="text" id="metaClass" class="meta-input" placeholder="الصف / الفصل (اختياري)" />
+          <input type="text" id="metaSubject" class="meta-input" placeholder="المادة (اختياري)" />
+        </div>
+      </div>
+      <div class="header-actions">
+        <button class="btn btn-primary" id="btnOpenBulk" type="button">لصق طلاب من Excel / واتساب</button>
+        <label class="btn btn-light" for="csvFileInput" style="cursor:pointer;">استيراد ملف CSV</label>
+        <input type="file" id="csvFileInput" accept=".csv,.txt" style="display:none;" />
+        <button class="btn btn-light" id="btnExportCsv" type="button">تصدير Excel (CSV)</button>
+        <button class="btn btn-light" id="btnCopyAvg" type="button">نسخ المتوسطات</button>
+        <button class="btn btn-light" id="btnPrint" type="button">طباعة</button>
+      </div>
+    </header>
+
+    <div class="tabs-bar" role="tablist" aria-label="وضع الحساب">
+      <button type="button" class="tab-btn active" id="tabSheet" role="tab" aria-selected="true">كشف فصل كامل (أي عدد طلاب)</button>
+      <button type="button" class="tab-btn" id="tabQuick" role="tab" aria-selected="false">حاسبة سريعة لطالب واحد</button>
+    </div>
+
+    <!-- QUICK CALCULATOR VIEW -->
+    <section id="viewQuick" class="view-panel">
+      <div class="quick-card">
+        <h2>احسب المتوسط في ثانية واحدة</h2>
+        <p>اكتب أو الصق درجات الطالب (مفصولة بمسافة أو فاصلة أو سطر جديد) مثل: <strong>18 16 20 14</strong> — وتقدر تكتب <strong>غ</strong> للغياب.</p>
+        <textarea id="quickInput" class="quick-textarea" placeholder="مثال: 18 15 20 12 أو 10, 8, 10, 9"></textarea>
+        <div class="control-group" style="margin-top:10px;">
+          <div class="control-item">
+            <label for="quickAbsent">الغياب (غ):</label>
+            <select id="quickAbsent">
+              <option value="zero">يُحسب صفر (0)</option>
+              <option value="exclude">يُستثنى من القسمة</option>
+            </select>
+          </div>
+          <div class="control-item">
+            <label for="quickRound">التقريب:</label>
+            <select id="quickRound">
+              <option value="2">منزلتين عشريتين</option>
+              <option value="0.5">لأقرب نصف (0.5)</option>
+              <option value="1">لأقرب عدد صحيح</option>
+            </select>
+          </div>
+          <button type="button" class="btn btn-outline btn-sm" id="btnQuickClear">مسح الأرقام</button>
+        </div>
+        <div class="quick-stats">
+          <div class="quick-stat">
+            <div class="label">المتوسط</div>
+            <div class="val" id="qAvg">0</div>
+          </div>
+          <div class="quick-stat">
+            <div class="label">المجموع</div>
+            <div class="val" id="qSum">0</div>
+          </div>
+          <div class="quick-stat">
+            <div class="label">عدد القيم</div>
+            <div class="val" id="qCount">0</div>
+          </div>
+          <div class="quick-stat">
+            <div class="label">أعلى / أقل</div>
+            <div class="val" id="qMinMax" style="font-size:1.15rem;">—</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FULL SHEET VIEW -->
+    <section id="viewSheet" class="view-panel active">
+      <section class="kpi-grid" aria-label="إحصائيات الفصل">
+        <div class="kpi-card">
+          <span class="kpi-label">إجمالي الطلاب</span>
+          <span class="kpi-value" id="kpiCount">0</span>
+          <span class="kpi-sub">بدون حد أقصى للعدد</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">متوسط الفصل</span>
+          <span class="kpi-value" id="kpiClassAvg">0.00</span>
+          <span class="kpi-sub" id="kpiMaxPossible">من 40 درجة</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">أعلى مجموع</span>
+          <span class="kpi-value" id="kpiMax">0.00</span>
+          <span class="kpi-sub" id="kpiMaxName">—</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">نسبة النجاح (≥ 50%)</span>
+          <span class="kpi-value" id="kpiPassRate">0%</span>
+          <span class="kpi-sub" id="kpiPassCount">0 طالب</span>
+        </div>
+      </section>
+
+      <section class="controls-card">
+        <div class="control-group">
+          <div class="control-item">
+            <label for="weeksSelect">عدد الأسابيع:</label>
+            <select id="weeksSelect">
+              <option value="2">2</option>
+              <option value="3">3</option>
+              <option value="4" selected>4</option>
+              <option value="5">5</option>
+              <option value="6">6</option>
+              <option value="8">8</option>
+            </select>
+          </div>
+          <div class="control-item">
+            <label for="maxEv">تقييم من:</label>
+            <input type="number" id="maxEv" min="1" max="100" value="20" />
+          </div>
+          <div class="control-item">
+            <label for="maxHw">واجب من:</label>
+            <input type="number" id="maxHw" min="1" max="100" value="10" />
+          </div>
+          <div class="control-item">
+            <label for="maxBh">سلوك من:</label>
+            <input type="number" id="maxBh" min="1" max="100" value="10" />
+          </div>
+          <div class="control-item">
+            <label for="roundSelect">التقريب:</label>
+            <select id="roundSelect">
+              <option value="2">منزلتين</option>
+              <option value="0.5">نصف (0.5)</option>
+              <option value="1">عدد صحيح</option>
+            </select>
+          </div>
+          <div class="control-item">
+            <label for="absentSelect">الغياب (غ):</label>
+            <select id="absentSelect">
+              <option value="zero">يُحسب 0</option>
+              <option value="exclude">يُستثنى</option>
+            </select>
+          </div>
+          <div class="control-item">
+            <label for="emptySelect">الخانة الفارغة:</label>
+            <select id="emptySelect">
+              <option value="auto">تُستثنى إذا كان العمود فارغاً</option>
+              <option value="zero">تُحسب صفر (0)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <input type="text" id="searchInput" class="search-input" placeholder="ابحث باسم الطالب..." aria-label="ابحث باسم الطالب" />
+        </div>
+      </section>
+
+      <div class="hint-bar">
+        <span><strong>جاهز لأي فصل وأي عدد:</strong> أضف طلابك يدوياً أو باللصق من Excel/واتساب أو باستيراد CSV. اكتب <strong>غ</strong> للغياب، وسيتم حفظ عملك تلقائياً وتقسيم الصفحات للحفاظ على السرعة.</span>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button class="btn btn-primary btn-sm" id="btnAddStudent" type="button">+ طالب</button>
+          <button class="btn btn-outline btn-sm" id="btnAdd10" type="button">+ 10 طلاب</button>
+          <button class="btn btn-danger btn-sm" id="btnClearSheet" type="button">كشف جديد فارغ</button>
+        </div>
+      </div>
+
+      <div class="table-card">
+        <div class="table-scroll">
+          <table>
+            <thead id="tableHead"></thead>
+            <tbody id="tableBody"></tbody>
+          </table>
+        </div>
+        <div class="table-footer">
+          <span id="footerInfo" style="font-size:0.82rem; color:var(--muted); font-weight:600;"></span>
+          <div class="pagination" id="paginationBar">
+            <button type="button" class="btn btn-outline btn-sm" id="btnPrevPage">السابق</button>
+            <span id="pageLabel">صفحة 1 من 1</span>
+            <button type="button" class="btn btn-outline btn-sm" id="btnNextPage">التالي</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Bulk Paste Modal -->
+  <div class="modal-backdrop" id="bulkModal" role="dialog" aria-modal="true" aria-labelledby="bulkTitle">
+    <div class="modal-box">
+      <h3 id="bulkTitle">لصق طلاب من Excel أو WhatsApp أو Word</h3>
+      <p>الصق <strong>أسماء الطلاب</strong> (اسم في كل سطر)، أو الصق <strong>صفوف كاملة</strong> من Excel (الاسم ثم الدرجات مفصولة بـ Tab أو فاصلة). مثال:<br><code>أحمد محمد علي	18	10	10	16	10	9</code></p>
+      <textarea id="bulkTextarea" class="modal-textarea" placeholder="أحمد محمد&#10;سارة محمود&#10;أو الصق صفوف Excel كاملة..."></textarea>
+      <div class="modal-actions">
+        <button class="btn btn-outline" id="bulkCancel" type="button">إلغاء</button>
+        <button class="btn btn-outline" id="bulkAppend" type="button">إضافة للكشف الحالي</button>
+        <button class="btn btn-primary" id="bulkReplace" type="button">استبدال الكشف الحالي</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirm Modal -->
+  <div class="modal-backdrop" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-box" style="max-width:420px;">
+      <h3 id="modalTitle">تأكيد</h3>
+      <p id="modalMessage"></p>
+      <div class="modal-actions">
+        <button class="btn btn-outline" id="modalCancel" type="button">إلغاء</button>
+        <button class="btn btn-danger" id="modalConfirm" type="button">تأكيد</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const STORAGE_KEY = "universal_teacher_avg_v2";
+    const PAGE_SIZE = 50;
+
+    let state = {
+      meta: { school: "", cls: "", subject: "" },
+      weeks: 4,
+      maxScores: [20, 10, 10], // [eval, hw, beh]
+      round: "2",
+      absentMode: "zero",
+      emptyMode: "auto",
+      search: "",
+      page: 1,
+      students: []
+    };
+
+    let nextId = 1;
+    let pendingModalAction = null;
+
+    function emptyWeeks(n) {
+      return Array.from({ length: n }, () => ["", "", ""]);
+    }
+
+    function ensureStudentWeeks(s, n) {
+      while (s.w.length < n) s.w.push(["", "", ""]);
+      if (s.w.length > n) s.w = s.w.slice(0, n);
+    }
+
+    function seedSampleStudents() {
+      return [
+        { id: nextId++, name: "مثال: طالب 1 (عدّل أو امسح)", w: [[18, 10, 10], [16, 9, 10], [20, 10, 10], [18, 10, 9]] },
+        { id: nextId++, name: "مثال: طالب 2 (غائب أ4)", w: [[14, 8, 10], [16, 10, 10], [12, 8, 9], ["غ", "غ", "غ"]] },
+        { id: nextId++, name: "مثال: طالب 3", w: [[20, 10, 10], [20, 10, 10], [18, 10, 10], [20, 10, 10]] },
+        { id: nextId++, name: "", w: emptyWeeks(state.weeks) },
+        { id: nextId++, name: "", w: emptyWeeks(state.weeks) }
+      ];
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const p = JSON.parse(raw);
+          if (p && Array.isArray(p.students)) {
+            state.meta = p.meta || { school: "", cls: "", subject: "" };
+            state.weeks = Math.min(8, Math.max(2, Number(p.weeks) || 4));
+            state.maxScores = Array.isArray(p.maxScores) && p.maxScores.length === 3
+              ? p.maxScores.map(x => Math.max(1, Number(x) || 10))
+              : [20, 10, 10];
+            state.round = p.round || "2";
+            state.absentMode = p.absentMode || "zero";
+            state.emptyMode = p.emptyMode || "auto";
+            state.students = p.students;
+            state.students.forEach(s => ensureStudentWeeks(s, state.weeks));
+            nextId = state.students.reduce((m, s) => Math.max(m, s.id || 0), 0) + 1;
+            return;
+          }
+        }
+      } catch (e) {
+        // Ignore storage restrictions
+      }
+      state.students = seedSampleStudents();
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          meta: state.meta,
+          weeks: state.weeks,
+          maxScores: state.maxScores,
+          round: state.round,
+          absentMode: state.absentMode,
+          emptyMode: state.emptyMode,
+          students: state.students
+        }));
+      } catch (e) {
+        // Ignore quota or restriction errors
+      }
+    }
+
+    function isAbsent(val) {
+      const str = String(val ?? "").trim();
+      return str === "غ" || str.toLowerCase() === "a";
+    }
+
+    function parseScore(val) {
+      const str = String(val ?? "").trim();
+      if (str === "" || isAbsent(str)) return null;
+      const num = Number(str);
+      return Number.isFinite(num) ? num : null;
+    }
+
+    function applyRound(val, mode = state.round) {
+      if (mode === "1") return Math.round(val);
+      if (mode === "0.5") return Math.round(val * 2) / 2;
+      return Math.round(val * 100) / 100;
+    }
+
+    function formatNum(val, mode = state.round) {
+      const r = applyRound(val, mode);
+      if (mode === "1") return String(r);
+      if (mode === "0.5") return r.toFixed(1).replace(/\.0$/, "");
+      return r.toFixed(2);
+    }
+
+    function getActiveWeeksMask() {
+      const mask = Array.from({ length: state.weeks }, () => [false, false, false]);
+      if (state.emptyMode !== "auto") {
+        return mask.map(() => [true, true, true]);
+      }
+      for (const st of state.students) {
+        for (let wi = 0; wi < state.weeks; wi++) {
+          for (let ci = 0; ci < 3; ci++) {
+            if (String(st.w[wi]?.[ci] ?? "").trim() !== "") mask[wi][ci] = true;
+          }
+        }
+      }
+      return mask;
+    }
+
+    function computeAverages(student, activeMask) {
+      const avgs = [0, 0, 0];
+      for (let ci = 0; ci < 3; ci++) {
+        let sum = 0;
+        let count = 0;
+        for (let wi = 0; wi < state.weeks; wi++) {
+          if (state.emptyMode === "auto" && !activeMask[wi][ci]) continue;
+          const raw = student.w[wi]?.[ci] ?? "";
+          if (isAbsent(raw)) {
+            if (state.absentMode === "zero") count++;
+          } else {
+            const num = parseScore(raw);
+            if (num !== null) {
+              sum += num;
+              count++;
+            } else {
+              count++;
+            }
+          }
+        }
+        avgs[ci] = count > 0 ? sum / count : 0;
+      }
+
+      const total =
+        state.round === "2"
+          ? avgs[0] + avgs[1] + avgs[2]
+          : applyRound(avgs[0]) + applyRound(avgs[1]) + applyRound(avgs[2]);
+
+      return { ev: avgs[0], hw: avgs[1], bh: avgs[2], total };
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => el.classList.remove("show"), 2600);
+    }
+
+    function openConfirm(title, msg, onConfirm) {
+      document.getElementById("modalTitle").textContent = title;
+      document.getElementById("modalMessage").textContent = msg;
+      pendingModalAction = onConfirm;
+      document.getElementById("confirmModal").classList.add("open");
+    }
+
+    function closeConfirm() {
+      document.getElementById("confirmModal").classList.remove("open");
+      pendingModalAction = null;
+    }
+
+    function renderTableHead() {
+      const thead = document.getElementById("tableHead");
+      const [mEv, mHw, mBh] = state.maxScores;
+      const mTot = mEv + mHw + mBh;
+
+      let r1 = `<tr>
+        <th rowspan="2" class="sticky-col-idx">م</th>
+        <th rowspan="2" class="sticky-col-name">الاسم</th>`;
+      let r2 = `<tr>`;
+
+      for (let wi = 0; wi < state.weeks; wi++) {
+        r1 += `<th colspan="3" class="week-border">الأسبوع ${wi + 1}</th>`;
+        r2 += `
+          <th class="week-border">تقييم<br>(${mEv})</th>
+          <th>واجب<br>(${mHw})</th>
+          <th>سلوك<br>(${mBh})</th>`;
+      }
+
+      r1 += `<th colspan="4" class="week-border avg-head">المتوسط</th>
+        <th rowspan="2" class="no-print" style="width:36px;">حذف</th>
+      </tr>`;
+
+      r2 += `
+        <th class="week-border avg-sub">تقييم<br>(${mEv})</th>
+        <th class="avg-sub">واجب<br>(${mHw})</th>
+        <th class="avg-sub">سلوك<br>(${mBh})</th>
+        <th class="avg-sub">المجموع<br>(${mTot})</th>
+      </tr>`;
+
+      thead.innerHTML = r1 + r2;
+    }
+
+    function updateKPIs(activeMask) {
+      const count = state.students.length;
+      const maxPossible = state.maxScores[0] + state.maxScores[1] + state.maxScores[2];
+      document.getElementById("kpiCount").textContent = count.toLocaleString("en-US");
+      document.getElementById("kpiMaxPossible").textContent = `من ${maxPossible} درجة`;
+
+      if (count === 0) {
+        document.getElementById("kpiClassAvg").textContent = "0.00";
+        document.getElementById("kpiMax").textContent = "0.00";
+        document.getElementById("kpiMaxName").textContent = "—";
+        document.getElementById("kpiPassRate").textContent = "0%";
+        document.getElementById("kpiPassCount").textContent = "0 طالب";
+        return;
+      }
+
+      let sum = 0, maxVal = -1, maxName = "—", passed = 0;
+      const half = maxPossible * 0.5;
+      for (const s of state.students) {
+        const res = computeAverages(s, activeMask);
+        sum += res.total;
+        if (res.total > maxVal) {
+          maxVal = res.total;
+          maxName = s.name || "بدون اسم";
+        }
+        if (res.total >= half) passed++;
+      }
+
+      document.getElementById("kpiClassAvg").textContent = formatNum(sum / count);
+      document.getElementById("kpiMax").textContent = formatNum(maxVal);
+      document.getElementById("kpiMaxName").textContent = maxName.split(" ").slice(0, 2).join(" ");
+      document.getElementById("kpiPassRate").textContent = Math.round((passed / count) * 100) + "%";
+      document.getElementById("kpiPassCount").textContent = `${passed} من ${count}`;
+    }
+
+    function refreshAllAverages() {
+      const activeMask = getActiveWeeksMask();
+      const rows = document.querySelectorAll("#tableBody tr");
+      rows.forEach(tr => {
+        const id = Number(tr.dataset.id);
+        const st = state.students.find(x => x.id === id);
+        if (!st) return;
+        const res = computeAverages(st, activeMask);
+        tr.querySelector(".js-avg-ev").textContent = formatNum(res.ev);
+        tr.querySelector(".js-avg-hw").textContent = formatNum(res.hw);
+        tr.querySelector(".js-avg-bh").textContent = formatNum(res.bh);
+        tr.querySelector(".js-avg-tot").textContent = formatNum(res.total);
+      });
+      updateKPIs(activeMask);
+    }
+
+    function renderTable() {
+      renderTableHead();
+      const activeMask = getActiveWeeksMask();
+      const q = state.search.trim().toLowerCase();
+      const filtered = q
+        ? state.students.filter(s => s.name.toLowerCase().includes(q))
+        : state.students;
+
+      const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+      if (state.page > totalPages) state.page = totalPages;
+      if (state.page < 1) state.page = 1;
+
+      const startIdx = (state.page - 1) * PAGE_SIZE;
+      const slice = filtered.slice(startIdx, startIdx + PAGE_SIZE);
+
+      const tbody = document.getElementById("tableBody");
+      tbody.innerHTML = "";
+
+      const frag = document.createDocumentFragment();
+      slice.forEach((student, offset) => {
+        const globalIdx = startIdx + offset + 1;
+        const tr = document.createElement("tr");
+        tr.dataset.id = String(student.id);
+
+        const tdIdx = document.createElement("td");
+        tdIdx.className = "sticky-col-idx";
+        tdIdx.textContent = String(globalIdx);
+        tr.appendChild(tdIdx);
+
+        const tdName = document.createElement("td");
+        tdName.className = "sticky-col-name";
+        const nameInp = document.createElement("input");
+        nameInp.type = "text";
+        nameInp.className = "name-input";
+        nameInp.value = student.name;
+        nameInp.placeholder = "اسم الطالب";
+        nameInp.addEventListener("input", () => {
+          student.name = nameInp.value;
+          saveState();
+          updateKPIs(activeMask);
+        });
+        tdName.appendChild(nameInp);
+        tr.appendChild(tdName);
+
+        for (let wi = 0; wi < state.weeks; wi++) {
+          for (let ci = 0; ci < 3; ci++) {
+            const td = document.createElement("td");
+            if (ci === 0) td.className = "week-border";
+            const inp = document.createElement("input");
+            inp.type = "text";
+            inp.className = "score-input";
+            inp.value = String(student.w[wi]?.[ci] ?? "");
+            inp.setAttribute("inputmode", "decimal");
+
+            const styleCell = () => {
+              inp.classList.remove("is-absent", "is-invalid");
+              const v = inp.value.trim();
+              if (isAbsent(v)) {
+                inp.classList.add("is-absent");
+              } else if (v !== "") {
+                const n = Number(v);
+                if (!Number.isFinite(n) || n < 0 || n > state.maxScores[ci]) {
+                  inp.classList.add("is-invalid");
+                }
+              }
+            };
+            styleCell();
+
+            inp.addEventListener("input", () => {
+              if (!student.w[wi]) student.w[wi] = ["", "", ""];
+              student.w[wi][ci] = inp.value.trim();
+              styleCell();
+              saveState();
+              refreshAllAverages();
+            });
+
+            td.appendChild(inp);
+            tr.appendChild(td);
+          }
+        }
+
+        const res = computeAverages(student, activeMask);
+        const mkAvg = (cls, val, extra = "") => {
+          const td = document.createElement("td");
+          td.className = `avg-cell ${extra} ${cls}`;
+          td.textContent = formatNum(val);
+          return td;
+        };
+        tr.appendChild(mkAvg("js-avg-ev", res.ev, "week-border"));
+        tr.appendChild(mkAvg("js-avg-hw", res.hw));
+        tr.appendChild(mkAvg("js-avg-bh", res.bh));
+        tr.appendChild(mkAvg("js-avg-tot", res.total, "avg-total"));
+
+        const tdDel = document.createElement("td");
+        tdDel.className = "no-print";
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "delete-btn";
+        delBtn.title = "حذف الطالب";
+        delBtn.textContent = "×";
+        delBtn.addEventListener("click", () => {
+          state.students = state.students.filter(x => x.id !== student.id);
+          saveState();
+          renderTable();
+        });
+        tdDel.appendChild(delBtn);
+        tr.appendChild(tdDel);
+
+        frag.appendChild(tr);
+      });
+
+      tbody.appendChild(frag);
+
+      document.getElementById("footerInfo").textContent =
+        `عرض ${slice.length} من أصل ${filtered.length} طالب (الإجمالي المحفوظ: ${state.students.length})`;
+      document.getElementById("pageLabel").textContent = `صفحة ${state.page} من ${totalPages}`;
+      document.getElementById("btnPrevPage").disabled = state.page <= 1;
+      document.getElementById("btnNextPage").disabled = state.page >= totalPages;
+
+      updateKPIs(activeMask);
+    }
+
+    function addRows(count) {
+      for (let i = 0; i < count; i++) {
+        state.students.push({ id: nextId++, name: "", w: emptyWeeks(state.weeks) });
+      }
+      state.search = "";
+      document.getElementById("searchInput").value = "";
+      state.page = Math.max(1, Math.ceil(state.students.length / PAGE_SIZE));
+      saveState();
+      renderTable();
+      showToast(`تمت إضافة ${count} صف`);
+    }
+
+    function parseBulkText(text, replace) {
+      const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      if (!lines.length) {
+        showToast("لم يتم لصق أي بيانات");
+        return;
+      }
+
+      const parsed = [];
+      let detectedCols = 0;
+
+      for (const line of lines) {
+        const delim = line.includes("\t") ? "\t" : (line.includes(",") ? "," : null);
+        if (!delim) {
+          parsed.push({ id: nextId++, name: line, w: emptyWeeks(state.weeks) });
+        } else {
+          const parts = line.split(delim).map(x => x.trim().replace(/^"|"$/g, ""));
+          const name = parts[0] || "";
+          const scores = parts.slice(1);
+          detectedCols = Math.max(detectedCols, scores.length);
+          const w = emptyWeeks(state.weeks);
+          for (let i = 0; i < scores.length; i++) {
+            const wi = Math.floor(i / 3);
+            const ci = i % 3;
+            if (wi < state.weeks) w[wi][ci] = scores[i];
+          }
+          parsed.push({ id: nextId++, name, w });
+        }
+      }
+
+      const neededWeeks = Math.min(8, Math.max(state.weeks, Math.ceil(detectedCols / 3)));
+      if (neededWeeks > state.weeks) {
+        state.weeks = neededWeeks;
+        document.getElementById("weeksSelect").value = String(state.weeks);
+        state.students.forEach(s => ensureStudentWeeks(s, state.weeks));
+        parsed.forEach(s => ensureStudentWeeks(s, state.weeks));
+      }
+
+      if (replace) {
+        state.students = parsed;
+        state.page = 1;
+      } else {
+        state.students.push(...parsed);
+      }
+
+      saveState();
+      renderTable();
+      document.getElementById("bulkModal").classList.remove("open");
+      document.getElementById("bulkTextarea").value = "";
+      showToast(`تمت إضافة ${parsed.length} طالب بنجاح`);
+    }
+
+    function exportCSV() {
+      const activeMask = getActiveWeeksMask();
+      const headers = ["م", "الاسم"];
+      for (let wi = 1; wi <= state.weeks; wi++) {
+        headers.push(`أ${wi} تقييم`, `أ${wi} واجب`, `أ${wi} سلوك`);
+      }
+      headers.push(
+        `المتوسط تقييم (${state.maxScores[0]})`,
+        `المتوسط واجب (${state.maxScores[1]})`,
+        `المتوسط سلوك (${state.maxScores[2]})`,
+        `المجموع (${state.maxScores[0] + state.maxScores[1] + state.maxScores[2]})`
+      );
+
+      const esc = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
+      const lines = [headers.map(esc).join(",")];
+
+      state.students.forEach((s, i) => {
+        const res = computeAverages(s, activeMask);
+        const flat = [];
+        for (let wi = 0; wi < state.weeks; wi++) {
+          flat.push(s.w[wi]?.[0] ?? "", s.w[wi]?.[1] ?? "", s.w[wi]?.[2] ?? "");
+        }
+        lines.push([
+          i + 1, s.name, ...flat,
+          formatNum(res.ev), formatNum(res.hw), formatNum(res.bh), formatNum(res.total)
+        ].map(esc).join(","));
+      });
+
+      const blob = new Blob(["\uFEFF" + lines.join("\r\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "كشف_المتوسطات.csv";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast("تم تصدير الملف بصيغة Excel (CSV)");
+    }
+
+    function copySummary() {
+      const activeMask = getActiveWeeksMask();
+      const lines = ["م\tالاسم\tمتوسط تقييم\tمتوسط واجب\tمتوسط سلوك\tالمجموع"];
+      state.students.forEach((s, i) => {
+        const res = computeAverages(s, activeMask);
+        lines.push(`${i + 1}\t${s.name}\t${formatNum(res.ev)}\t${formatNum(res.hw)}\t${formatNum(res.bh)}\t${formatNum(res.total)}`);
+      });
+      const text = lines.join("\n");
+
+      const fallback = () => {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+        showToast("تم نسخ المتوسطات (يمكنك لصقها في Excel)");
+      };
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text)
+          .then(() => showToast("تم نسخ المتوسطات (يمكنك لصقها في Excel)"))
+          .catch(fallback);
+      } else {
+        fallback();
+      }
+    }
+
+    function calcQuick() {
+      const raw = document.getElementById("quickInput").value;
+      const absentMode = document.getElementById("quickAbsent").value;
+      const roundMode = document.getElementById("quickRound").value;
+
+      const tokens = raw.split(/[\s,،;|\n\t]+/).map(t => t.trim()).filter(Boolean);
+      let sum = 0, count = 0;
+      const nums = [];
+
+      for (const t of tokens) {
+        if (isAbsent(t)) {
+          if (absentMode === "zero") {
+            count++;
+            nums.push(0);
+          }
+        } else {
+          const n = Number(t);
+          if (Number.isFinite(n)) {
+            sum += n;
+            count++;
+            nums.push(n);
+          }
+        }
+      }
+
+      const avg = count > 0 ? sum / count : 0;
+      document.getElementById("qAvg").textContent = formatNum(avg, roundMode);
+      document.getElementById("qSum").textContent = formatNum(sum, roundMode);
+      document.getElementById("qCount").textContent = String(count);
+      document.getElementById("qMinMax").textContent = nums.length
+        ? `${Math.max(...nums)} / ${Math.min(...nums)}`
+        : "—";
+    }
+
+    // Wire Tabs
+    document.getElementById("tabSheet").addEventListener("click", () => {
+      document.getElementById("tabSheet").classList.add("active");
+      document.getElementById("tabQuick").classList.remove("active");
+      document.getElementById("viewSheet").classList.add("active");
+      document.getElementById("viewQuick").classList.remove("active");
+    });
+
+    document.getElementById("tabQuick").addEventListener("click", () => {
+      document.getElementById("tabQuick").classList.add("active");
+      document.getElementById("tabSheet").classList.remove("active");
+      document.getElementById("viewQuick").classList.add("active");
+      document.getElementById("viewSheet").classList.remove("active");
+    });
+
+    // Wire Quick Calc
+    document.getElementById("quickInput").addEventListener("input", calcQuick);
+    document.getElementById("quickAbsent").addEventListener("change", calcQuick);
+    document.getElementById("quickRound").addEventListener("change", calcQuick);
+    document.getElementById("btnQuickClear").addEventListener("click", () => {
+      document.getElementById("quickInput").value = "";
+      calcQuick();
+    });
+
+    // Wire Meta
+    ["metaSchool", "metaClass", "metaSubject"].forEach(id => {
+      const key = id === "metaSchool" ? "school" : id === "metaClass" ? "cls" : "subject";
+      document.getElementById(id).addEventListener("input", e => {
+        state.meta[key] = e.target.value;
+        saveState();
+      });
+    });
+
+    // Wire Controls
+    document.getElementById("weeksSelect").addEventListener("change", e => {
+      state.weeks = Number(e.target.value) || 4;
+      state.students.forEach(s => ensureStudentWeeks(s, state.weeks));
+      saveState();
+      renderTable();
+    });
+
+    [["maxEv", 0], ["maxHw", 1], ["maxBh", 2]].forEach(([id, idx]) => {
+      document.getElementById(id).addEventListener("change", e => {
+        const v = Math.max(1, Math.min(100, Number(e.target.value) || 10));
+        state.maxScores[idx] = v;
+        e.target.value = String(v);
+        saveState();
+        renderTable();
+      });
+    });
+
+    document.getElementById("roundSelect").addEventListener("change", e => {
+      state.round = e.target.value;
+      saveState();
+      refreshAllAverages();
+    });
+
+    document.getElementById("absentSelect").addEventListener("change", e => {
+      state.absentMode = e.target.value;
+      saveState();
+      refreshAllAverages();
+    });
+
+    document.getElementById("emptySelect").addEventListener("change", e => {
+      state.emptyMode = e.target.value;
+      saveState();
+      refreshAllAverages();
+    });
+
+    document.getElementById("searchInput").addEventListener("input", e => {
+      state.search = e.target.value;
+      state.page = 1;
+      renderTable();
+    });
+
+    // Wire Actions
+    document.getElementById("btnAddStudent").addEventListener("click", () => addRows(1));
+    document.getElementById("btnAdd10").addEventListener("click", () => addRows(10));
+    document.getElementById("btnExportCsv").addEventListener("click", exportCSV);
+    document.getElementById("btnCopyAvg").addEventListener("click", copySummary);
+    document.getElementById("btnPrint").addEventListener("click", () => window.print());
+
+    document.getElementById("btnPrevPage").addEventListener("click", () => {
+      if (state.page > 1) { state.page--; renderTable(); }
+    });
+    document.getElementById("btnNextPage").addEventListener("click", () => {
+      state.page++;
+      renderTable();
+    });
+
+    document.getElementById("btnClearSheet").addEventListener("click", () => {
+      openConfirm(
+        "بدء كشف جديد فارغ",
+        "سيتم مسح جميع الأسماء والدرجات الحالية لبدء كشف جديد تماماً. هل تريد المتابعة؟",
+        () => {
+          state.students = [
+            { id: 1, name: "", w: emptyWeeks(state.weeks) },
+            { id: 2, name: "", w: emptyWeeks(state.weeks) },
+            { id: 3, name: "", w: emptyWeeks(state.weeks) },
+            { id: 4, name: "", w: emptyWeeks(state.weeks) },
+            { id: 5, name: "", w: emptyWeeks(state.weeks) }
+          ];
+          nextId = 6;
+          state.page = 1;
+          saveState();
+          renderTable();
+          showToast("تم تجهيز كشف جديد فارغ");
+        }
+      );
+    });
+
+    // Bulk Modal
+    document.getElementById("btnOpenBulk").addEventListener("click", () => {
+      document.getElementById("bulkModal").classList.add("open");
+      document.getElementById("bulkTextarea").focus();
+    });
+    document.getElementById("bulkCancel").addEventListener("click", () => {
+      document.getElementById("bulkModal").classList.remove("open");
+    });
+    document.getElementById("bulkAppend").addEventListener("click", () => {
+      parseBulkText(document.getElementById("bulkTextarea").value, false);
+    });
+    document.getElementById("bulkReplace").addEventListener("click", () => {
+      parseBulkText(document.getElementById("bulkTextarea").value, true);
+    });
+    document.getElementById("bulkModal").addEventListener("click", e => {
+      if (e.target.id === "bulkModal") document.getElementById("bulkModal").classList.remove("open");
+    });
+
+    // Import CSV
+    document.getElementById("csvFileInput").addEventListener("change", e => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        const content = String(ev.target?.result || "").replace(/^\uFEFF/, "");
+        parseBulkText(content, true);
+      };
+      reader.readAsText(file, "UTF-8");
+      e.target.value = "";
+    });
+
+    // Confirm Modal
+    document.getElementById("modalCancel").addEventListener("click", closeConfirm);
+    document.getElementById("modalConfirm").addEventListener("click", () => {
+      if (typeof pendingModalAction === "function") pendingModalAction();
+      closeConfirm();
+    });
+    document.getElementById("confirmModal").addEventListener("click", e => {
+      if (e.target.id === "confirmModal") closeConfirm();
+    });
+
+    // Init
+    loadState();
+    document.getElementById("metaSchool").value = state.meta.school || "";
+    document.getElementById("metaClass").value = state.meta.cls || "";
+    document.getElementById("metaSubject").value = state.meta.subject || "";
+    document.getElementById("weeksSelect").value = String(state.weeks);
+    document.getElementById("maxEv").value = String(state.maxScores[0]);
+    document.getElementById("maxHw").value = String(state.maxScores[1]);
+    document.getElementById("maxBh").value = String(state.maxScores[2]);
+    document.getElementById("roundSelect").value = state.round;
+    document.getElementById("absentSelect").value = state.absentMode;
+    document.getElementById("emptySelect").value = state.emptyMode;
+    renderTable();
+  </script>
+</body>
+</html>
